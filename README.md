@@ -22,3 +22,6 @@ collection at https://digitalcommons.du.edu/gridmaps2D/1 and unzip it so the
 
 ## Benchmark the priority queues
     python3 scripts/benchmark.py data/map
+
+## Jev experiment
+    python3 -m pathing jev data/map/lak102d.map --layout clustered --pairs 20

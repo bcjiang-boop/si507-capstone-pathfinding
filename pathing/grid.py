@@ -87,3 +87,20 @@ class GridMap:
                     and self.is_passable(x, y + dy)):
                 out.append(((x + dx, y + dy), math.sqrt(2)))
         return out
+
+    def with_blocked(self, cells):
+        """Return a new GridMap with the given (x, y) cells turned into walls.
+
+        The original map is not changed. Cells outside the map are ignored.
+        Any move legal on the new map is also legal on the original, so a
+        path found on the new map is a valid path on the old one.
+        """
+        by_row = {}
+        for x, y in cells:
+            if self.in_bounds(x, y):
+                by_row.setdefault(y, set()).add(x)
+        rows = list(self.rows)
+        for y, xs in by_row.items():
+            rows[y] = "".join("@" if x in xs else ch
+                              for x, ch in enumerate(rows[y]))
+        return GridMap(rows)

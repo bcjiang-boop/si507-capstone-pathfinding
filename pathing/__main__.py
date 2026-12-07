@@ -3,6 +3,8 @@ import argparse
 import sys
 
 from pathing.grid import GridMap
+from pathing.danger import DangerMap, place_enemies
+from pathing.experiment import format_rows, run_experiment
 from pathing.search import astar, bfs, dijkstra
 
 
@@ -17,6 +19,16 @@ def main(argv=None):
     path.add_argument("y1", type=int)
     path.add_argument("x2", type=int)
     path.add_argument("y2", type=int)
+    jev = sub.add_parser("jev", help="how candidate routes change Jev's choices")
+    jev.add_argument("map", help="Moving AI .map file")
+    jev.add_argument("--enemies", type=int, default=None,
+                     help="enemy count (default: 1 per 200 passable cells)")
+    jev.add_argument("--layout", choices=["uniform", "clustered"],
+                     default="clustered")
+    jev.add_argument("--radius", type=float, default=5.0)
+    jev.add_argument("--risk-weight", type=float, default=2.0)
+    jev.add_argument("--pairs", type=int, default=20)
+    jev.add_argument("--seed", type=int, default=1)
     args = parser.parse_args(argv)
 
     if args.cmd == "stats":
@@ -45,6 +57,17 @@ def main(argv=None):
             else:
                 print(f"{name}: {len(r.path) - 1} moves, cost {r.cost:.3f}, "
                       f"{r.expanded} cells expanded")
+    if args.cmd == "jev":
+        grid = GridMap.from_file(args.map)
+        count = args.enemies or max(3, grid.passable_count() // 200)
+        enemies = place_enemies(grid, count, args.layout, args.seed)
+        danger = DangerMap(enemies, args.radius)
+        rows = run_experiment(grid, danger, args.risk_weight, args.pairs,
+                              args.seed)
+        print(f"{args.map}: {len(enemies)} {args.layout} enemies, radius "
+              f"{args.radius}, risk weight {args.risk_weight}, "
+              f"{rows[0].trials} start/goal pairs")
+        print(format_rows(rows))
     return 0
 
 
