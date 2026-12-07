@@ -1,1 +1,20 @@
 # si507-capstone-pathfinding
+
+Risk-aware pathfinding on Moving AI grid maps: BFS, Dijkstra and A* propose
+routes and an agent (Jev) picks among them using a danger map of simulated
+enemies. Work in progress; see SPEC.md once added.
+
+## Install
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install pytest
+
+## Get the data
+Download the Dragon Age: Origins "Map files" zip from the Moving AI Lab
+collection at https://digitalcommons.du.edu/gridmaps2D/1 and unzip it so the
+`.map` files are in `data/dao/`.
+
+## Run the tests
+    pytest
+
+## Run the interface
+    python -m pathing stats data/dao/arena.map

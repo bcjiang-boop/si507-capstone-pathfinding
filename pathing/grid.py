@@ -1,0 +1,62 @@
+"""Grid maps in the Moving AI Lab .map format.
+
+A .map file starts with the lines ``type octile``, ``height H``, ``width W``
+and ``map``, followed by H lines of W characters each.
+"""
+
+PASSABLE = frozenset(".GS")  # '.' and 'G' ground, 'S' swamp
+# Everything else ('@', 'O', 'T', 'W') is treated as blocked. Water ('W') is
+# technically traversable in the format but not from ordinary terrain; this
+# project treats it as blocked for simplicity.
+
+
+class GridMap:
+    """A rectangular grid of cells, each passable or blocked.
+
+    Invariants:
+      * ``height`` and ``width`` are positive integers.
+      * ``rows`` holds exactly ``height`` strings of length ``width``.
+      * A cell (x, y) is inside the map iff 0 <= x < width and 0 <= y < height.
+      * Coordinates are (x, y) with x the column and y the row, origin top-left.
+    """
+
+    def __init__(self, rows):
+        if not rows or not rows[0]:
+            raise ValueError("map must have at least one row and one column")
+        width = len(rows[0])
+        if any(len(r) != width for r in rows):
+            raise ValueError("all rows must have the same length")
+        self.rows = list(rows)
+        self.height = len(rows)
+        self.width = width
+
+    @classmethod
+    def from_file(cls, path):
+        """Parse a Moving AI .map file and return a GridMap."""
+        with open(path, encoding="ascii", errors="replace") as f:
+            lines = [ln.rstrip("\r\n") for ln in f]
+        if len(lines) < 4 or not lines[0].startswith("type"):
+            raise ValueError(f"{path}: missing 'type' header line")
+        try:
+            height = int(lines[1].split()[1])
+            width = int(lines[2].split()[1])
+        except (IndexError, ValueError):
+            raise ValueError(f"{path}: bad height/width header") from None
+        if lines[3].strip() != "map":
+            raise ValueError(f"{path}: missing 'map' line")
+        rows = lines[4:4 + height]
+        if len(rows) != height or any(len(r) != width for r in rows):
+            raise ValueError(f"{path}: grid does not match header size")
+        return cls(rows)
+
+    def in_bounds(self, x, y):
+        """Return True if (x, y) lies inside the map."""
+        return 0 <= x < self.width and 0 <= y < self.height
+
+    def is_passable(self, x, y):
+        """Return True if (x, y) is inside the map and not blocked."""
+        return self.in_bounds(x, y) and self.rows[y][x] in PASSABLE
+
+    def passable_count(self):
+        """Return the number of passable cells."""
+        return sum(ch in PASSABLE for row in self.rows for ch in row)
