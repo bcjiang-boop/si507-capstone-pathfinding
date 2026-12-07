@@ -11,10 +11,11 @@ enemies. Work in progress; see SPEC.md once added.
 ## Get the data
 Download the Dragon Age: Origins "Map files" zip from the Moving AI Lab
 collection at https://digitalcommons.du.edu/gridmaps2D/1 and unzip it so the
-`.map` files are in `data/dao/`.
+`.map` files are in `data/map/`.
 
 ## Run the tests
     pytest
 
 ## Run the interface
-    python -m pathing stats data/dao/arena.map
+    python3 -m pathing stats data/map/lak102d.map
+    python3 -m pathing path data/map/lak102d.map X1 Y1 X2 Y2   # two passable cells

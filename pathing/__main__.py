@@ -3,6 +3,7 @@ import argparse
 import sys
 
 from pathing.grid import GridMap
+from pathing.search import bfs, dijkstra
 
 
 def main(argv=None):
@@ -10,6 +11,12 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     stats = sub.add_parser("stats", help="print size and passable cells of maps")
     stats.add_argument("maps", nargs="+", help="Moving AI .map files")
+    path = sub.add_parser("path", help="compare BFS and Dijkstra between two cells")
+    path.add_argument("map", help="Moving AI .map file")
+    path.add_argument("x1", type=int)
+    path.add_argument("y1", type=int)
+    path.add_argument("x2", type=int)
+    path.add_argument("y2", type=int)
     args = parser.parse_args(argv)
 
     if args.cmd == "stats":
@@ -22,6 +29,21 @@ def main(argv=None):
             print(f"{path}: {grid.width}x{grid.height}, {passable} passable cells")
         print(f"Read {len(args.maps)} map(s): {total_passable} passable of "
               f"{total_cells} cells")
+    if args.cmd == "path":
+        grid = GridMap.from_file(args.map)
+        start, goal = (args.x1, args.y1), (args.x2, args.y2)
+        try:
+            results = [("BFS (fewest moves)", bfs(grid, start, goal)),
+                       ("Dijkstra (lowest cost)", dijkstra(grid, start, goal))]
+        except ValueError as err:
+            print(f"error: {err}")
+            return 1
+        for name, r in results:
+            if r.path is None:
+                print(f"{name}: no path ({r.expanded} cells expanded)")
+            else:
+                print(f"{name}: {len(r.path) - 1} moves, cost {r.cost:.3f}, "
+                      f"{r.expanded} cells expanded")
     return 0
 
 

@@ -4,10 +4,16 @@ A .map file starts with the lines ``type octile``, ``height H``, ``width W``
 and ``map``, followed by H lines of W characters each.
 """
 
+import math
+
 PASSABLE = frozenset(".GS")  # '.' and 'G' ground, 'S' swamp
 # Everything else ('@', 'O', 'T', 'W') is treated as blocked. Water ('W') is
 # technically traversable in the format but not from ordinary terrain; this
 # project treats it as blocked for simplicity.
+
+
+_STRAIGHT = ((0, -1), (1, 0), (0, 1), (-1, 0))
+_DIAGONAL = ((1, -1), (1, 1), (-1, 1), (-1, -1))
 
 
 class GridMap:
@@ -60,3 +66,24 @@ class GridMap:
     def passable_count(self):
         """Return the number of passable cells."""
         return sum(ch in PASSABLE for row in self.rows for ch in row)
+
+    def neighbors(self, x, y):
+        """Return the cells reachable in one move from (x, y).
+
+        Moves are 8-connected (octile). Each result is ``((nx, ny), cost)``
+        where cost is 1 for a straight move and sqrt(2) for a diagonal move.
+        A diagonal move is allowed only if both straight cells it passes
+        between are also passable (no cutting corners), as in the Moving AI
+        benchmark rules. Results are in a fixed order, so searches are
+        deterministic.
+        """
+        out = []
+        for dx, dy in _STRAIGHT:
+            if self.is_passable(x + dx, y + dy):
+                out.append(((x + dx, y + dy), 1.0))
+        for dx, dy in _DIAGONAL:
+            if (self.is_passable(x + dx, y + dy)
+                    and self.is_passable(x + dx, y)
+                    and self.is_passable(x, y + dy)):
+                out.append(((x + dx, y + dy), math.sqrt(2)))
+        return out
