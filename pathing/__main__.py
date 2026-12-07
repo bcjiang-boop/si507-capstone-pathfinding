@@ -3,7 +3,7 @@ import argparse
 import sys
 
 from pathing.grid import GridMap
-from pathing.search import bfs, dijkstra
+from pathing.search import astar, bfs, dijkstra
 
 
 def main(argv=None):
@@ -11,7 +11,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     stats = sub.add_parser("stats", help="print size and passable cells of maps")
     stats.add_argument("maps", nargs="+", help="Moving AI .map files")
-    path = sub.add_parser("path", help="compare BFS and Dijkstra between two cells")
+    path = sub.add_parser("path", help="compare BFS, Dijkstra and A* between two cells")
     path.add_argument("map", help="Moving AI .map file")
     path.add_argument("x1", type=int)
     path.add_argument("y1", type=int)
@@ -34,7 +34,8 @@ def main(argv=None):
         start, goal = (args.x1, args.y1), (args.x2, args.y2)
         try:
             results = [("BFS (fewest moves)", bfs(grid, start, goal)),
-                       ("Dijkstra (lowest cost)", dijkstra(grid, start, goal))]
+                       ("Dijkstra (lowest cost)", dijkstra(grid, start, goal)),
+                       ("A* (lowest cost)", astar(grid, start, goal))]
         except ValueError as err:
             print(f"error: {err}")
             return 1
