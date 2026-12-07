@@ -25,3 +25,6 @@ collection at https://digitalcommons.du.edu/gridmaps2D/1 and unzip it so the
 
 ## Jev experiment
     python3 -m pathing jev data/map/lak102d.map --layout clustered --pairs 20
+
+## Jev experiment over all maps
+    python3 scripts/jev_sweep.py data/map --seeds 3 --pairs 10
