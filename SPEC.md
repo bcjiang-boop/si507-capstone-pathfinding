@@ -26,6 +26,9 @@ dangerous Jev's chosen route is.
 - `jev`: a table comparing, for each candidate generator, the cost and the
   enemy exposure of the route Jev picks, relative to simply taking the
   lowest-cost route.
+- A Streamlit app (`streamlit run app.py`) with three tabs: a map overview,
+  a planner comparison (BFS, Dijkstra, A*), and the Jev experiment with a
+  single-trip view.
 
 **What it guarantees (and what it does not).**
 - Guaranteed: `dijkstra` and `astar` (weight 1) return a route of lowest
@@ -175,15 +178,19 @@ reduces his exposure, and `detours` does so at essentially no extra cost.
 ## 4. Falsification line
 
 If, for any start and goal that can reach each other on any map in
-`data/map`, `astar` returns a route that costs more than the route `dijkstra`
-returns (by more than 1e-9), or any route returned by `bfs`, `dijkstra` or
-`astar` contains a move that `GridMap.neighbors` does not allow, the system's
-routing contract is broken.
+`data/map`, `astar` (with its default weight of 1) returns a route that costs
+more than the route `dijkstra` returns (by more than 1e-9), or any route
+returned by `bfs`, `dijkstra` or `astar` contains a move that
+`GridMap.neighbors` does not allow, the system's routing contract is broken.
 
-This is checked by `tests/test_real_maps.py` (real maps) and, against an
-independent exhaustive Bellman-Ford oracle on hundreds of small random grids,
-by `tests/test_astar.py::test_astar_cost_matches_oracle_on_random_grids` and
-`tests/test_search.py::test_dijkstra_is_cheapest_on_random_grids`.
+How this is checked, and how far it reaches:
+- `tests/test_real_maps.py` compares `astar` with `dijkstra` and checks every
+  move on a sample of real maps: up to 8 maps of at most 8,000 cells, with 6
+  fixed-seed start/goal pairs each. It does not cover every map or every pair.
+- Against an independent exhaustive Bellman-Ford oracle, up to 300 small
+  random grids are checked by
+  `tests/test_astar.py::test_astar_cost_matches_oracle_on_random_grids` and
+  `tests/test_search.py::test_dijkstra_is_cheapest_on_random_grids`.
 
 ## 5. Limitations
 
